@@ -18,8 +18,11 @@ public:
 
     void generateGalaxy();
 
+    void updateVertexArray();
+
 private:
     std::vector<Body> bodies;
+    sf::VertexArray vertices;
 };
 
 #endif

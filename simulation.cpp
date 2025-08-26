@@ -4,21 +4,28 @@ using namespace std;
 
 
 // Constructeur par défaut
-Simulation::Simulation() {
+Simulation::Simulation() : vertices(sf::Points, 0) {
 }
 
 // Constructeur avec une liste de corps
-Simulation::Simulation(const std::vector<Body>& bodies): bodies(bodies) {
+Simulation::Simulation(const std::vector<Body>& bodies): bodies(bodies), vertices(sf::Points, bodies.size()) {
 }
 
 // Ajout d'un corps à la simulation
 void Simulation::addBody(const Body& body) {
     this->bodies.push_back(body);
+
+    sf::Vertex vertex;
+    vertex.position = sf::Vector2f(body.pos.x, body.pos.y);
+    
+    vertex.color = Body::randomStarColor();
+    
+    vertices.append(vertex);
 }
 
 // Exécute la simulation
 void Simulation::run(sf::RenderWindow& window) {
-    const float timestep = 1.0f;
+    //const float timestep = 1.0f;
     sf::Clock clock;
     const sf::Time frameTime = sf::seconds(1.f / 60.f);
 
@@ -35,11 +42,12 @@ void Simulation::run(sf::RenderWindow& window) {
             b.Update();
         }
 
+        //Mets a jour la position de tous les vertices
+        updateVertexArray();
+
         window.clear();
 
-        for (Body& b : bodies) {
-            b.Draw(window);
-        }
+        window.draw(vertices);
 
         window.display();
 
@@ -51,7 +59,7 @@ void Simulation::run(sf::RenderWindow& window) {
 
 void::Simulation::Update(){
     const float MIN_DIST = 10.0f;
-    const float MIN_DIST_SQRT = 10.0f;
+    const float MIN_DIST_SQRT = 3.16f;
 
 
     for (Body& b1 : this->bodies){
@@ -78,7 +86,17 @@ void::Simulation::Update(){
     }
 }
 
-// Accesseur pour récupérer la liste des corps
+void Simulation::updateVertexArray() {
+    if (vertices.getVertexCount() != bodies.size()) {
+        vertices.resize(bodies.size());
+    }
+
+    for (size_t i = 0; i < bodies.size(); ++i) {
+        vertices[i].position = sf::Vector2f(bodies[i].pos.x, bodies[i].pos.y);
+    }
+}
+
+
 const std::vector<Body>& Simulation::getBodies() const {
     return bodies;
 }
@@ -89,7 +107,7 @@ const std::vector<Body>& Simulation::getBodies() const {
 
 void Simulation::generateGalaxy(){
     const Point CENTER = Point(500, 500);
-    const int NBPOINTS = 300;
+    const int NBPOINTS = 500;
     const float MAXDIST = 250.0f;
     const float MIN_DIST = 30.0f;
     const float MASS = 0.01f;
